@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05080d">
+<meta name="color-scheme" content="dark">
+<title>MAAT · Sala de máquinas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fondo: #05080d;
+    --azul: #3fb6ff;
+    --vivo: #00e5ff;
+    --oro: #e8c36a;
+    --fg: #e8f6ff;
+    --fg2: #a9c8dc;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    --titulo: "Chakra Petch", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--fondo); overflow-x: hidden; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    color: var(--fg);
+    font-family: var(--mono);
+    background: radial-gradient(ellipse 90% 60% at 50% 38%, #0b1a28 0%, var(--fondo) 70%);
+    -webkit-tap-highlight-color: transparent;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  button { font: inherit; color: inherit; touch-action: manipulation; }
+  .sala { max-width: 1180px; margin: 0 auto; padding: 14px 14px 28px; display: grid; gap: 10px; }
+
+  .rotulo { text-align: center; font: 600 13px var(--titulo); letter-spacing: 0.3em; text-transform: uppercase; color: var(--oro); }
+  .rotulo span { display: block; margin-top: 4px; font: 500 12px var(--mono); letter-spacing: 0.12em; color: var(--fg2); text-transform: none; }
+
+  /* La máquina delante, viva, dentro del marco de dos esquinas en azul. */
+  .centro { position: relative; height: clamp(250px, 80vw, 64dvh); margin: 6px 0 0; }
+  .centro::before, .centro::after { content: ""; position: absolute; width: 26px; height: 26px; border: 0 solid var(--azul); pointer-events: none; filter: drop-shadow(0 0 6px rgba(63, 182, 255, 0.6)); z-index: 2; }
+  .centro::before { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; }
+  .centro::after { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; }
+  .centro img { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; mix-blend-mode: lighten; opacity: 0.8; transition: opacity 300ms ease; }
+  .centro { overflow: hidden; }
+  .centro iframe { position: absolute; left: 0; top: 0; transform-origin: 0 0; border: 0; background: transparent; color-scheme: dark; opacity: 0; transition: opacity 300ms ease; }
+  .centro.lista iframe { opacity: 1; }
+  .centro.lista img { opacity: 0; }
+
+  /* El anillo plano, en perspectiva: deslizar lo gira. */
+  .anillo { position: relative; aspect-ratio: 400 / 150; max-width: 720px; width: 100%; margin: 0 auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+  .anillo:active { cursor: grabbing; }
+  .anillo svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .elipse { fill: rgba(63, 182, 255, 0.04); stroke: rgba(63, 182, 255, 0.55); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .elipse-fuera { fill: none; stroke: rgba(63, 182, 255, 0.18); vector-effect: non-scaling-stroke; }
+  .elipse-dentro { fill: none; stroke: rgba(63, 182, 255, 0.22); stroke-dasharray: 2 6; vector-effect: non-scaling-stroke; }
+  .ticks line { stroke: rgba(63, 182, 255, 0.45); vector-effect: non-scaling-stroke; }
+  .punto { fill: rgba(63, 182, 255, 0.6); }
+  .punto.sel { fill: var(--vivo); }
+  .maq { position: absolute; transform: translate(-50%, -100%); padding: 0; border: 0; background: none; cursor: pointer; mix-blend-mode: lighten;
+    -webkit-mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 52% 54% at 50% 50%, #000 70%, transparent 100%); }
+  .maq img { display: block; width: 100%; height: auto; filter: brightness(1.15); pointer-events: none; }
+  .placa { position: absolute; transform: translate(-50%, 0); padding: 0.25em 0.7em 0.3em; background: rgba(3, 12, 22, 0.9); border: 1px solid rgba(63, 182, 255, 0.55); text-align: center; white-space: nowrap; line-height: 1.15; cursor: pointer; border-radius: 0; }
+  .placa .n { display: block; color: var(--oro); font-weight: 600; letter-spacing: 0.08em; }
+  .placa .t { display: block; font-weight: 500; letter-spacing: 0.03em; }
+  .placa .pc { display: block; color: var(--fg2); font-size: 0.72em; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 2px; }
+  .placa.sel { border-color: var(--vivo); box-shadow: 0 0 16px rgba(0, 229, 255, 0.35); cursor: default; }
+  .placa.sel .pc { color: var(--vivo); }
+  .maq:focus-visible, .placa:focus-visible, .flecha:focus-visible { outline: 2px solid #ffb547; outline-offset: 2px; }
+
+  .mando { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .flecha { width: 44px; height: 44px; flex: none; display: grid; place-items: center; padding: 0; border: 1px solid rgba(63, 182, 255, 0.7); border-radius: 0; background: rgba(3, 12, 22, 0.7); font: 600 24px var(--titulo); color: var(--azul); cursor: pointer; }
+  .flecha:active { background: rgba(6, 26, 46, 0.95); }
+  .pista { font-size: 12px; color: var(--fg2); text-align: center; line-height: 1.5; }
+  .pista b { color: var(--azul); font-weight: 600; }
+
+  .info { display: grid; gap: 12px; }
+  .caja { position: relative; padding: 12px 16px 14px; }
+  .caja::before, .caja::after { content: ""; position: absolute; width: 14px; height: 14px; border: 0 solid var(--azul); }
+  .caja::before { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; }
+  .caja::after { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; }
+  .h { font: 600 11px var(--titulo); letter-spacing: 0.26em; text-transform: uppercase; color: var(--azul); }
+  .lectura-m { font: 600 20px var(--titulo); letter-spacing: 0.05em; text-transform: uppercase; margin: 4px 0 4px; }
+  .lectura-c { font: 600 30px var(--titulo); }
+  .lectura-l, .pieza-l2 { font-size: 13px; line-height: 1.55; color: var(--fg2); overflow-wrap: anywhere; }
+  .vivo { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--vivo); box-shadow: 0 0 8px var(--vivo); margin-right: 7px; vertical-align: 1px; }
+  .pieza .h { color: var(--vivo); }
+  .pieza-n { font: 600 17px var(--titulo); letter-spacing: 0.04em; margin: 4px 0 2px; }
+  .pieza-l { font-size: 13px; line-height: 1.5; color: var(--oro); margin-top: 3px; }
+  .pie { text-align: center; font-size: 12px; color: #6f8ba0; letter-spacing: 0.06em; margin-top: 6px; }
+
+  @media (min-width: 900px) {
+    .sala { padding-top: 22px; }
+    .rotulo { font-size: 15px; }
+    .centro { height: min(66vh, 640px); }
+    .info { grid-template-columns: 1fr 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .centro img, .centro iframe { transition: none; } }
+</style>
+</head>
+<body>
+<main class="sala" aria-label="La sala de máquinas">
+  <h1 class="rotulo" id="rotulo">Sala de máquinas <span></span></h1>
+
+  <section class="centro" id="centro" aria-label="La máquina en el centro">
+    <img id="foto" src="maquinas/maat.webp" alt="">
+    <iframe id="marco" title="La máquina" sandbox="allow-scripts allow-same-origin"></iframe>
+  </section>
+
+  <section class="anillo" id="anillo" aria-label="El anillo de máquinas: desliza para girarlo">
+    <svg id="svg" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true"></svg>
+  </section>
+
+  <div class="mando">
+    <button type="button" class="flecha" id="ant" aria-label="La anterior">‹</button>
+    <div class="pista"><b>desliza el anillo</b> o usa las flechas<br>toca una pieza de la máquina</div>
+    <button type="button" class="flecha" id="sig" aria-label="La siguiente">›</button>
+  </div>
+
+  <div class="info">
+    <section class="caja lectura" aria-label="Lectura de la máquina" aria-live="polite">
+      <div class="h">Lectura · demostración</div>
+      <div class="lectura-m" id="lec-m"></div>
+      <div class="lectura-c" id="lec-c"></div>
+      <div class="lectura-l" id="lec-l"></div>
+    </section>
+    <section class="caja pieza" role="status" aria-live="polite">
+      <div class="h">Pieza</div>
+      <div class="pieza-n" id="pz-n"></div>
+      <div id="pz-hace"></div>
+      <div class="pieza-l2" id="pz-cita"></div>
+    </section>
+  </div>
+
+  <p class="pie">MAAT · las cuatro máquinas en demostración, sin datos reales</p>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const MAQUINAS = [
+    { id: "maat", n: "01", nombre: "la máquina de MAAT", sub: "el asistente entero" },
+    { id: "reloj", n: "02", nombre: "el reloj", sub: "el día y sus agentes" },
+    { id: "cuadro", n: "03", nombre: "el cuadro eléctrico", sub: "el arranque" },
+    { id: "arzak", n: "04", nombre: "Arzak", sub: "la casa" },
+  ];
+  const N = MAQUINAS.length;
+  const $ = (id) => document.getElementById(id);
+  const marco = $("marco"), foto = $("foto"), centro = $("centro"), anillo = $("anillo"), svg = $("svg");
+  const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const de = (m) => (m.nombre.startsWith("el ") ? "del " + m.nombre.slice(3) : "de " + m.nombre);
+  const frenteDe = (g) => ((Math.round(g) % N) + N) % N;
+
+  // Geometry of the flat ring, in the SVG's 400×150 box (the interface's enAnillo, same formula).
+  const CX = 200, CY = 62, RX = 140, RY = 46, SMIN = 0.6;
+  const enAnillo = (giro) => MAQUINAS.map((_, i) => {
+    const a = Math.PI / 2 + (i - giro) * ((Math.PI * 2) / N);
+    const y = CY + RY * Math.sin(a);
+    return { i, x: CX + RX * Math.cos(a), y, s: SMIN + ((1 - SMIN) * (Math.sin(a) + 1)) / 2 };
+  }).sort((p, q) => p.y - q.y);
+
+  // The ring's fixed drawing.
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+  svg.append(el("ellipse", { cx: CX, cy: CY, rx: RX + 16, ry: RY + 16 * RY / RX, class: "elipse-fuera" }));
+  svg.append(el("ellipse", { cx: CX, cy: CY, rx: RX, ry: RY, class: "elipse" }));
+  svg.append(el("ellipse", { cx: CX, cy: CY, rx: RX - 20, ry: RY - 20 * RY / RX, class: "elipse-dentro" }));
+  const ticks = el("g", { class: "ticks" });
+  for (let i = 0; i < 96; i++) {
+    const a = (i / 96) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), L = i % 6 === 0 ? 8 : 3.5;
+    ticks.append(el("line", { x1: CX + c * (RX + 3), y1: CY + s * (RY + 3 * RY / RX), x2: CX + c * (RX + 3 + L), y2: CY + s * (RY + (3 + L) * RY / RX) }));
+  }
+  svg.append(ticks);
+  const puntos = MAQUINAS.map(() => { const e = el("ellipse", { class: "punto" }); svg.append(e); return e; });
+
+  // One photo button and one plate per machine, placed in % of the ring's box.
+  const capa = MAQUINAS.map((m) => {
+    const maq = document.createElement("button");
+    maq.type = "button"; maq.className = "maq"; maq.title = m.nombre;
+    maq.setAttribute("aria-label", "Girar hasta " + m.nombre);
+    const img = document.createElement("img"); img.src = "maquinas/" + m.id + ".webp"; img.alt = ""; img.draggable = false;
+    maq.append(img);
+    const placa = document.createElement("button");
+    placa.type = "button"; placa.className = "placa";
+    for (const [c, t] of [["n", m.n], ["t", m.nombre], ["pc", m.sub]]) { const s = document.createElement("span"); s.className = c; s.textContent = t; placa.append(s); }
+    const ir = () => ponerMaquina(m.id);
+    maq.addEventListener("click", ir); placa.addEventListener("click", ir);
+    anillo.append(maq, placa);
+    return { maq, placa, pc: placa.querySelector(".pc") };
+  });
+
+  let giro = 0, actual = MAQUINAS[0].id, anim = 0;
+  function pintarAnillo() {
+    const w = anillo.clientWidth || 1;
+    const k = Math.min(w, 720) / 400;
+    const frente = frenteDe(giro);
+    enAnillo(giro).forEach((p, z) => {
+      const m = MAQUINAS[p.i], c = capa[p.i], delante = p.i === frente;
+      const izq = (p.x / 400) * 100 + "%", arriba = (p.y / 150) * 100;
+      c.maq.style.display = delante ? "none" : "";
+      c.maq.style.left = izq; c.maq.style.top = arriba + "%"; c.maq.style.width = 120 * k * p.s + "px"; c.maq.style.zIndex = 2 * z;
+      c.placa.style.left = izq; c.placa.style.top = `calc(${arriba}% + ${(delante ? 6 : 2) * k}px)`;
+      c.placa.style.fontSize = Math.max(8.5, Math.min(13, 9.5 * k * p.s)) + "px"; c.placa.style.zIndex = 2 * z + 1;
+      c.placa.classList.toggle("sel", delante);
+      c.placa.setAttribute("aria-current", delante ? "true" : "false");
+      c.pc.textContent = delante ? "en el centro" : m.sub;
+      const pt = puntos[p.i];
+      pt.setAttribute("cx", p.x); pt.setAttribute("cy", p.y); pt.setAttribute("rx", 10 * p.s); pt.setAttribute("ry", 10 * p.s * RY / RX);
+      pt.setAttribute("class", delante ? "punto sel" : "punto");
+    });
+  }
+
+  // The machine in front: its photo while it loads, then the live page in room mode, in demonstration.
+  function cargar(id) {
+    const m = MAQUINAS.find((x) => x.id === id);
+    $("rotulo").querySelector("span").textContent = `${m.n} / ${String(N).padStart(2, "0")} · ${m.nombre}`;
+    document.title = "MAAT · Sala de máquinas · " + m.nombre;
+    centro.classList.remove("lista");
+    foto.src = "maquinas/" + id + ".webp";
+    marco.title = "La máquina: " + m.nombre;
+    marco.src = "maquinas/" + id + ".html?sala=1";
+    lectura(m.nombre, "", "en marcha, en demostración");
+    pieza(null, m);
+    if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
+  }
+
+  function ponerMaquina(id) {
+    const hasta = MAQUINAS.findIndex((m) => m.id === id);
+    if (hasta < 0) return;
+    const desde = giro;
+    const d = ((((hasta - desde) % N) + N * 1.5) % N) - N / 2;
+    const fin = desde + d;
+    cancelAnimationFrame(anim);
+    const acabar = () => { giro = Math.round(fin); pintarAnillo(); if (id !== actual) { actual = id; cargar(id); } };
+    if (reducido || Math.abs(d) < 0.001) return acabar();
+    const t0 = performance.now(), dur = 520;
+    const paso = (t) => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      giro = desde + d * e; pintarAnillo();
+      if (k < 1) anim = requestAnimationFrame(paso); else acabar();
+    };
+    anim = requestAnimationFrame(paso);
+  }
+  const otra = (paso) => MAQUINAS[(((MAQUINAS.findIndex((m) => m.id === actual) + paso) % N) + N) % N].id;
+  $("ant").addEventListener("click", () => ponerMaquina(otra(-1)));
+  $("sig").addEventListener("click", () => ponerMaquina(otra(1)));
+  addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") ponerMaquina(otra(-1));
+    else if (e.key === "ArrowRight") ponerMaquina(otra(1));
+  });
+
+  // Swiping the ring turns it; a short tap stays a tap (on a photo or a plate).
+  let arr = null;
+  anillo.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    cancelAnimationFrame(anim);
+    arr = { x: e.clientX, y: e.clientY, g0: giro, movido: false, id: e.pointerId };
+  });
+  anillo.addEventListener("pointermove", (e) => {
+    if (!arr || e.pointerId !== arr.id) return;
+    const dx = e.clientX - arr.x;
+    if (!arr.movido && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - arr.y)) {
+      arr.movido = true;
+      anillo.setPointerCapture(e.pointerId);
+    }
+    if (arr.movido) { giro = arr.g0 - dx / (anillo.clientWidth * 0.45); pintarAnillo(); }
+  });
+  const soltar = (e) => {
+    if (!arr || e.pointerId !== arr.id) return;
+    const a = arr; arr = null;
+    if (!a.movido) return;
+    // Swallow the click that follows a swipe, then go to the slot in front.
+    const tragar = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+    addEventListener("click", tragar, { capture: true, once: true });
+    setTimeout(() => removeEventListener("click", tragar, true), 350);
+    const destino = MAQUINAS[frenteDe(giro)].id;
+    if (destino === actual) ponerMaquina(actual); else ponerMaquina(destino);
+  };
+  anillo.addEventListener("pointerup", soltar);
+  anillo.addEventListener("pointercancel", soltar);
+  // The machine is laid out at desktop width (its pages fold under 860 px) and scaled down into the box.
+  const ANCHO = 1280;
+  function encajar() {
+    const w = centro.clientWidth, h = centro.clientHeight, k = w / ANCHO;
+    marco.style.width = ANCHO + "px";
+    marco.style.height = h / k + "px";
+    marco.style.transform = "scale(" + k + ")";
+  }
+  addEventListener("resize", () => { pintarAnillo(); encajar(); });
+  encajar();
+
+  // What the machine says: only from our own origin and from this frame, shown as text.
+  const limpio = (v, max) => {
+    if (typeof v !== "string") return "";
+    let t = "";
+    for (const ch of v) { const c = ch.codePointAt(0); t += c < 32 || (c >= 127 && c < 160) || c === 0x2028 || c === 0x2029 ? " " : ch; }
+    t = t.replace(/\s+/g, " ").trim();
+    return t.length > max ? t.slice(0, max - 1) + "…" : t;
+  };
+  function lectura(titulo, cifra, linea) {
+    $("lec-m").textContent = titulo;
+    $("lec-c").textContent = cifra;
+    $("lec-c").hidden = !cifra;
+    const l = $("lec-l"); l.textContent = "";
+    if (linea) { const v = document.createElement("span"); v.className = "vivo"; l.append(v, document.createTextNode(linea)); }
+  }
+  function pieza(p, m) {
+    const hace = $("pz-hace"); hace.textContent = "";
+    if (!p) {
+      $("pz-n").textContent = "";
+      $("pz-cita").textContent = "toca una pieza " + de(m) + ": su nombre y para qué sirve salen aquí";
+      return;
+    }
+    $("pz-n").textContent = p.nombre;
+    for (const l of p.hace) { const d = document.createElement("div"); d.className = "pieza-l"; d.textContent = l; hace.append(d); }
+    $("pz-cita").textContent = p.cita;
+  }
+  const saludar = () => { try { marco.contentWindow.postMessage({ tipo: "maat-demo", activo: true }, location.origin); } catch (e) {} };
+  marco.addEventListener("load", () => { centro.classList.add("lista"); saludar(); setTimeout(saludar, 800); });
+  addEventListener("message", (ev) => {
+    if (ev.origin !== location.origin || ev.source !== marco.contentWindow) return;
+    const m = ev.data;
+    if (!m || typeof m !== "object" || Array.isArray(m)) return;
+    if (m.tipo === "maat-listo") saludar();
+    else if (m.tipo === "maat-lectura") lectura(limpio(m.titulo, 160) || MAQUINAS.find((x) => x.id === actual).nombre, limpio(m.cifra, 40), limpio(m.linea, 400));
+    else if (m.tipo === "maat-pieza" && m.pieza && typeof m.pieza === "object") {
+      const nombre = limpio(m.pieza.nombre, 160);
+      if (!nombre) return;
+      const hace = (Array.isArray(m.pieza.hace) ? m.pieza.hace : []).slice(0, 4).map((x) => limpio(x, 300)).filter(Boolean);
+      pieza({ nombre, hace, cita: limpio(m.pieza.cita, 600) });
+    }
+  });
+
+  // Start on the machine the address names (#reloj), else the first.
+  const inicio = MAQUINAS.findIndex((m) => "#" + m.id === location.hash);
+  giro = Math.max(0, inicio);
+  actual = MAQUINAS[giro].id;
+  pintarAnillo();
+  cargar(actual);
+  addEventListener("hashchange", () => { const id = location.hash.slice(1); if (MAQUINAS.some((m) => m.id === id)) ponerMaquina(id); });
+})();
+</script>
+</body>
+</html>
