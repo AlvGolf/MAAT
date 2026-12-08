@@ -246,5 +246,66 @@
    "dicho": "Así arranco y me levanto cuando algo cae.",
    "ms": 3600
   }
+ ],
+ "viaje": [
+  {
+   "clave": "viaje",
+   "foco": null,
+   "luego": null,
+   "texto": "Cuando me hablas, tu frase viaja en esta cápsula dorada, desde que te callas hasta que me oyes.",
+   "dicho": "Cuando me hablas, tu frase viaja en esta cápsula dorada, desde que te callas hasta que me oyes.",
+   "ms": 9000
+  },
+  {
+   "clave": "etapa:0",
+   "foco": "oido",
+   "luego": null,
+   "texto": "Primero, el oído: espera a que te calles y escribe lo que has dicho. Es el tramo más largo, 1,45 segundos.",
+   "dicho": "Primero, el oído: espera a que te calles y escribe lo que has dicho. Es el tramo más largo, 1,45 segundos.",
+   "ms": 10627
+  },
+  {
+   "clave": "etapa:1",
+   "foco": "puente",
+   "luego": null,
+   "texto": "El puente la recibe y se la pasa al cerebro: 0,79.",
+   "dicho": "El puente la recibe y se la pasa al cerebro: 0,79.",
+   "ms": 5400
+  },
+  {
+   "clave": "etapa:2",
+   "foco": "cerebro",
+   "luego": null,
+   "texto": "El cerebro piensa la respuesta; si necesita tu agenda o tus notas, el tiempo se va aquí: 0,69.",
+   "dicho": "El cerebro piensa la respuesta; si necesita tu agenda o tus notas, el tiempo se va aquí: 0,69.",
+   "ms": 8873
+  },
+  {
+   "clave": "etapa:3",
+   "foco": "voz",
+   "luego": null,
+   "texto": "Y la voz empieza a hablar en cuanto tiene la primera frase: 0,33.",
+   "dicho": "Y la voz empieza a hablar en cuanto tiene la primera frase: 0,33.",
+   "ms": 6100
+  },
+  {
+   "clave": "desarmar",
+   "foco": null,
+   "luego": {
+    "ms": 5600,
+    "clave": "montar"
+   },
+   "texto": "Por dentro: el filtro de silencio, el transcriptor, las tomas, el motor y el altavoz.",
+   "dicho": "Por dentro: el filtro de silencio, el transcriptor, las tomas, el motor y el altavoz.",
+   "ms": 8069
+  },
+  {
+   "clave": "montar",
+   "foco": null,
+   "luego": null,
+   "texto": "En total, 3,59 segundos desde que te callas. El objetivo es bajar de tres segundos y medio.",
+   "dicho": "En total, 3,59 segundos desde que te callas. El objetivo es bajar de tres segundos y medio.",
+   "ms": 8238
+  }
  ]
 }
