@@ -660,7 +660,9 @@ html[data-sala] .cu-stage {
 }
 /* todas, un poco iluminadas mientras dura la visita: un halo aguamarina suave, uno solo para la máquina entera */
 .cu-machine { transition: filter 0.45s ease; }
-.cu-machine[data-foco] { filter: drop-shadow(0 0 2.5px rgba(0, 229, 255, 0.32)); }
+.cu-machine[data-foco] { filter: drop-shadow(0 0 3px rgba(0, 229, 255, 0.5)); }
+/* las demás, encendidas en su color (su captura de las 20:41: se veían apagadas) */
+.cu-machine[data-foco] > .it:not([data-foco-si]) { filter: brightness(1.45) saturate(1.15); transition: filter 0.45s ease; }
 .cu-machine[data-foco] > .it[data-foco-si] {
   --anatomy-mid: var(--anatomy-hi);
   --anatomy-lo: var(--anatomy-mid);
