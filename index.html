@@ -104,6 +104,12 @@
   .frase { font-size: 17px; line-height: 1.5; min-height: 3em; }
   .barra-paso { height: 2px; background: rgba(63, 182, 255, 0.18); }
   .barra-paso i { display: block; height: 100%; width: 0; background: var(--oro); }
+  /* el dibujo animado del paso (8 dic): los mismos de la interfaz, de clips.js. En el ordenador, a la derecha de la
+     máquina, que se estrecha al 60 %; en el móvil, dentro de la caja de la visita, debajo de la frase. */
+  .vi-clip { pointer-events: none; }
+  .vi-clip[hidden] { display: none; }
+  .centro > .vi-clip { position: absolute; right: 0; top: 0; width: 40%; height: 100%; z-index: 1; }
+  .visita .vi-clip { width: 100%; max-width: 420px; aspect-ratio: 960 / 1080; margin: 6px auto 0; }
 
   @media (min-width: 900px) {
     .sala { padding-top: 22px; }
@@ -121,6 +127,7 @@
   <section class="centro" id="centro" aria-label="La máquina en el centro">
     <img id="foto" src="maquinas/maat.webp" alt="">
     <iframe id="marco" title="La máquina" sandbox="allow-scripts allow-same-origin"></iframe>
+    <div class="vi-clip" id="vi-clip" aria-hidden="true" hidden></div>
   </section>
 
   <section class="anillo" id="anillo" aria-label="El anillo de máquinas: desliza para girarlo">
@@ -168,9 +175,10 @@
     </section>
   </div>
 
-  <p class="pie">MAAT · las cinco máquinas en demostración, sin datos reales · las visitas, sin sus dibujos animados</p>
+  <p class="pie">MAAT · las cinco máquinas en demostración, sin datos reales</p>
 </main>
 
+<script src="maquinas/clips.js" defer></script>
 <script>
 (() => {
   "use strict";
@@ -319,8 +327,11 @@
   anillo.addEventListener("pointercancel", soltar);
   // The machine is laid out at desktop width (its pages fold under 860 px) and scaled down into the box.
   const ANCHO = 1280;
+  const ancho = matchMedia("(min-width: 900px)");
   function encajar() {
-    const w = centro.clientWidth, h = centro.clientHeight, k = w / ANCHO;
+    const c = document.getElementById("vi-clip");
+    const conClip = ancho.matches && c && !c.hidden && c.parentElement === centro;
+    const w = centro.clientWidth * (conClip ? 0.6 : 1), h = centro.clientHeight, k = w / ANCHO;
     marco.style.width = ANCHO + "px";
     marco.style.height = h / k + "px";
     marco.style.transform = "scale(" + k + ")";
@@ -399,6 +410,24 @@
     if (reducido) { b.style.width = "100%"; return; }
     mover();
   }
+  // los dibujos animados (clips.js, window.MaatClips): el del paso, al lado; sin clips.js, la visita sigue sin ellos
+  const clipEl = $("vi-clip");
+  const colocarClip = () => {
+    if (ancho.matches) { if (clipEl.parentElement !== centro) centro.appendChild(clipEl); }
+    else { const barra = $("vi-barra").parentElement; if (barra.nextElementSibling !== clipEl) barra.after(clipEl); }
+    encajar();
+  };
+  if (ancho.addEventListener) ancho.addEventListener("change", colocarClip);
+  const clips = () => window.MaatClips || null;
+  let clipsMontados = false;
+  function clipPaso(i) {
+    const c = clips();
+    if (!c) return;
+    if (!clipsMontados) { c.montar(clipEl); clipsMontados = true; }
+    clipEl.hidden = false;
+    colocarClip();
+    c.paso(vi.m, i);
+  }
   function hacerPaso(i) {
     const pasos = VISITAS[vi.m];
     clearTimeout(vi.t); clearTimeout(vi.luego); callar();
@@ -406,6 +435,7 @@
     vi.i = Math.max(0, i); vi.pausa = false; vi.fin = 0;
     const p = pasos[vi.i];
     aMaquina({ tipo: "maat-visita", accion: "paso", clave: p.clave, ...(p.foco ? { foco: p.foco } : {}) });
+    clipPaso(vi.i);
     if (p.luego) vi.luego = setTimeout(() => aMaquina({ tipo: "maat-visita", accion: "paso", clave: p.luego.clave, ...(p.foco ? { foco: p.foco } : {}) }), p.luego.ms);
     $("vi-n").textContent = "Paso " + (vi.i + 1) + " de " + pasos.length;
     $("vi-frase").textContent = p.texto;
@@ -438,12 +468,16 @@
     clearTimeout(vi.t); clearTimeout(vi.luego); cancelAnimationFrame(vi.raf); callar();
     $("vi-inicio").hidden = false; $("vi-en").hidden = true; $("vi-barra").style.width = "0";
     if (estaba) { aMaquina({ tipo: "maat-visita", accion: "salir" }); setTimeout(saludar, 300); }
+    if (clips()) clips().quitar();
+    clipEl.hidden = true;
+    encajar();
   }
   function pausaVisita() {
     if (!vi.activa) return;
     if (!vi.pausa) {
       vi.pausa = true; clearTimeout(vi.t); clearTimeout(vi.luego); cancelAnimationFrame(vi.raf); callar();
       aMaquina({ tipo: "maat-visita", accion: "pausa" });
+      if (clips()) clips().pausa(true);
       $("vi-pausa").textContent = "Sigue";
     } else {
       aMaquina({ tipo: "maat-visita", accion: "sigue" });
