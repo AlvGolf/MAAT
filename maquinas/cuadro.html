@@ -658,13 +658,13 @@ html[data-sala] .cu-stage {
 .cu-machine > .it {
   transition: filter 0.45s ease;
 }
-.cu-machine[data-foco] > .it:not([data-foco-si]) {
-  filter: brightness(0.85) saturate(0.92); /* 8 dic, noche: encendidas, solo un toque de sombra (su petición; antes 0,42) */
-}
+/* todas, un poco iluminadas mientras dura la visita: un halo aguamarina suave, uno solo para la máquina entera */
+.cu-machine { transition: filter 0.45s ease; }
+.cu-machine[data-foco] { filter: drop-shadow(0 0 2.5px rgba(0, 229, 255, 0.32)); }
 .cu-machine[data-foco] > .it[data-foco-si] {
   --anatomy-mid: var(--anatomy-hi);
   --anatomy-lo: var(--anatomy-mid);
-  filter: drop-shadow(0 0 1.5px rgba(232, 195, 106, 0.95)) drop-shadow(0 0 8px rgba(232, 195, 106, 0.55));
+  filter: drop-shadow(0 0 2px rgba(0, 229, 255, 1)) drop-shadow(0 0 12px rgba(0, 229, 255, 0.65)) /* aguamarina, lo vivo (8 dic, noche; antes oro): el oro se queda solo en la pieza que ya lo era */;
 }
 @media (prefers-reduced-motion: reduce) {
   .cu-machine > .it {
