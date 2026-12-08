@@ -1,0 +1,250 @@
+{
+ "maat": [
+  {
+   "clave": "orden:pregunta",
+   "foco": "oido",
+   "luego": null,
+   "texto": "Me preguntas por tus notas de Arzak: el oído te escucha, el puente me lo pasa y abro tu bóveda.",
+   "dicho": "Me preguntas por tus notas de Arzak: el oído te escucha, el puente me lo pasa y abro tu bóveda.",
+   "ms": 9920
+  },
+  {
+   "clave": "agente:0",
+   "foco": "agentes",
+   "luego": null,
+   "texto": "Mis agentes trabajan solos. Horus vigila cada pieza por su puerto.",
+   "dicho": "Mis agentes trabajan solos. Horus vigila cada pieza por su puerto.",
+   "ms": 4731
+  },
+  {
+   "clave": "camino:0",
+   "foco": "puente",
+   "luego": null,
+   "texto": "Cuando le pido algo a uno, la orden baja por un cable y el trabajo vuelve por el otro: ahora Ra escribe tus prioridades.",
+   "dicho": "Cuando le pido algo a uno, la orden baja por un cable y el trabajo vuelve por el otro: ahora Rá escribe tus prioridades.",
+   "ms": 10331
+  },
+  {
+   "clave": "orden:acción",
+   "foco": "llave",
+   "luego": null,
+   "texto": "Si me pides borrar o mover algo, la llave se queda cerrada hasta tu clic o tu «confirmo». Nada cambia sin ti.",
+   "dicho": "Si me pides borrar o mover algo, la llave se queda cerrada hasta tu clic o tu «confirmo». Nada cambia sin ti.",
+   "ms": 9562
+  },
+  {
+   "clave": "desarmar",
+   "foco": null,
+   "luego": {
+    "ms": 6600,
+    "clave": "montar"
+   },
+   "texto": "Por dentro, cinco grupos: oído, puente, cerebro, herramientas y pantallas.",
+   "dicho": "Por dentro, cinco grupos: oído, puente, cerebro, herramientas y pantallas.",
+   "ms": 8200
+  },
+  {
+   "clave": "orden:fija",
+   "foco": "cerebro",
+   "luego": null,
+   "texto": "Las órdenes de siempre, como «buenos días», no pasan por el modelo: contesto en poco más de un segundo.",
+   "dicho": "Las órdenes de siempre, como «buenos días», no pasan por el modelo: contesto en poco más de un segundo.",
+   "ms": 9008
+  },
+  {
+   "clave": "montar",
+   "foco": null,
+   "luego": null,
+   "texto": "Así funciono por dentro. Di «la siguiente» para ver otra máquina.",
+   "dicho": "Así funciono por dentro. Di «la siguiente» para ver otra máquina.",
+   "ms": 4731
+  }
+ ],
+ "arzak": [
+  {
+   "clave": "reinicio",
+   "foco": "semana",
+   "luego": null,
+   "texto": "Cada lunes empieza una semana nueva en la máquina de la casa.",
+   "dicho": "Cada lunes empieza una semana nueva en la máquina de la casa.",
+   "ms": 4865
+  },
+  {
+   "clave": "c:ticketApp",
+   "foco": "rodillo",
+   "luego": {
+    "ms": 3000,
+    "clave": "ticket"
+   },
+   "texto": "La compra de principio de semana deja su ticket: baja de la app por la hoja y entra en la báscula.",
+   "dicho": "La compra de principio de semana deja su ticket: baja de la app por la hoja y entra en la báscula.",
+   "ms": 8577
+  },
+  {
+   "clave": "jueves",
+   "foco": "bascula",
+   "luego": null,
+   "texto": "El jueves a las diez de la noche, la báscula pesa los precios de los tres súper y se inclina por el más barato.",
+   "dicho": "El jueves a las diez de la noche, la báscula pesa los precios de los tres súper y se inclina por el más barato.",
+   "ms": 10081
+  },
+  {
+   "clave": "c:respuestas",
+   "foco": "bascula",
+   "luego": null,
+   "texto": "Vuestras respuestas de la semana bajan también a la báscula: lo que os gustó y lo que no.",
+   "dicho": "Vuestras respuestas de la semana bajan también a la báscula: lo que os gustó y lo que no.",
+   "ms": 7423
+  },
+  {
+   "clave": "despensa",
+   "foco": "despensa",
+   "luego": null,
+   "texto": "La despensa abre los cajones de lo que se está acabando.",
+   "dicho": "La despensa abre los cajones de lo que se está acabando.",
+   "ms": 5800
+  },
+  {
+   "clave": "c:comparador",
+   "foco": "app",
+   "luego": null,
+   "texto": "El comparador y la despensa suben a la app, para que lo veáis desde el móvil.",
+   "dicho": "El comparador y la despensa suben a la app, para que lo veáis desde el móvil.",
+   "ms": 7004
+  },
+  {
+   "clave": "recetario",
+   "foco": "recetario",
+   "luego": null,
+   "texto": "El recetario pasa fichas hasta dar con los platos de la semana.",
+   "dicho": "El recetario pasa fichas hasta dar con los platos de la semana.",
+   "ms": 4865
+  },
+  {
+   "clave": "c:platoApp",
+   "foco": "recetario",
+   "luego": null,
+   "texto": "Un plato que añadís en la app entra en el recetario.",
+   "dicho": "Un plato que añadís en la app entra en el recetario.",
+   "ms": 4481
+  },
+  {
+   "clave": "c:catalogo",
+   "foco": "app",
+   "luego": null,
+   "texto": "Y el catálogo sube a la app.",
+   "dicho": "Y el catálogo sube a la app.",
+   "ms": 4200
+  },
+  {
+   "clave": "c:fuera",
+   "foco": "menu",
+   "luego": null,
+   "texto": "La pizarra lee el cole y el calendario, para saber qué días se come fuera.",
+   "dicho": "La pizarra lee el cole y el calendario, para saber qué días se come fuera.",
+   "ms": 6619
+  },
+  {
+   "clave": "viernes",
+   "foco": "campana",
+   "luego": null,
+   "texto": "El viernes a las seis suena la campana: la propuesta de la semana sube a la app.",
+   "dicho": "El viernes a las seis suena la campana: la propuesta de la semana sube a la app.",
+   "ms": 7038
+  },
+  {
+   "clave": "si",
+   "foco": "app",
+   "luego": {
+    "ms": 2400,
+    "clave": "compra"
+   },
+   "texto": "Con vuestro sí desde la app, la compra queda lista.",
+   "dicho": "Con vuestro sí desde la app, la compra queda lista.",
+   "ms": 4696
+  },
+  {
+   "clave": "desarmar",
+   "foco": null,
+   "luego": {
+    "ms": 6000,
+    "clave": "montar"
+   },
+   "texto": "Por dentro: la báscula, la despensa, el recetario, la pizarra y la campana.",
+   "dicho": "Por dentro: la báscula, la despensa, el recetario, la pizarra y la campana.",
+   "ms": 7300
+  },
+  {
+   "clave": "montar",
+   "foco": null,
+   "luego": null,
+   "texto": "Y así se organiza la cocina semanal en nuestra casa.",
+   "dicho": "Y así se organiza la cocina semanal en nuestra casa.",
+   "ms": 4400
+  }
+ ],
+ "cuadro": [
+  {
+   "clave": "arrancar",
+   "foco": "arranque",
+   "luego": null,
+   "texto": "Al arrancar, la llave enciende cada circuito: el puente, la página, el oído, la música y la consola.",
+   "dicho": "Al arrancar, la llave enciende cada circuito: el puente, la página, el oído, la música y la consola.",
+   "ms": 9823
+  },
+  {
+   "clave": "caer:puente",
+   "foco": "rearme",
+   "luego": null,
+   "texto": "Si una pieza cae, salta su automático y el rearme la levanta sola.",
+   "dicho": "Si una pieza cae, salta su automático y el rearme la levanta sola.",
+   "ms": 5850
+  },
+  {
+   "clave": "horus",
+   "foco": "horus",
+   "luego": null,
+   "texto": "Horus mira los puertos y te avisa si algo no contesta.",
+   "dicho": "Horus mira los puertos y te avisa si algo no contesta.",
+   "ms": 4800
+  },
+  {
+   "clave": "caer:pagina",
+   "foco": "rearme",
+   "luego": {
+    "ms": 2400,
+    "clave": "caer:musica"
+   },
+   "texto": "El registro apunta cada caída: hasta tres veces en diez minutos; a la cuarta, te avisa.",
+   "dicho": "El registro apunta cada caída: hasta tres veces en diez minutos; a la cuarta, te avisa.",
+   "ms": 7504
+  },
+  {
+   "clave": "desarmar",
+   "foco": null,
+   "luego": {
+    "ms": 6000,
+    "clave": "montar"
+   },
+   "texto": "Por dentro: la llave, cinco circuitos, el rearme, el registro y el general.",
+   "dicho": "Por dentro: la llave, cinco circuitos, el rearme, el registro y el general.",
+   "ms": 7300
+  },
+  {
+   "clave": "general:bajar",
+   "foco": "general",
+   "luego": null,
+   "texto": "Y al cerrar, el general lo apaga todo sin dejar nada encendido.",
+   "dicho": "Y al cerrar, el general lo apaga todo sin dejar nada encendido.",
+   "ms": 5465
+  },
+  {
+   "clave": "montar",
+   "foco": null,
+   "luego": null,
+   "texto": "Así arranco y me levanto cuando algo cae.",
+   "dicho": "Así arranco y me levanto cuando algo cae.",
+   "ms": 3600
+  }
+ ]
+}

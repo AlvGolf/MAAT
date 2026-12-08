@@ -90,6 +90,21 @@
   .pieza-l { font-size: 13px; line-height: 1.5; color: var(--oro); margin-top: 3px; }
   .pie { text-align: center; font-size: 12px; color: #6f8ba0; letter-spacing: 0.06em; margin-top: 6px; }
 
+  /* La visita guiada (8 dic): la máquina hace cada paso, con su pieza en oro; la frase, escrita y dicha. */
+  .visita { display: grid; gap: 10px; }
+  /* hidden gana siempre a la fila en horizontal (la misma especificidad la anulaba) */
+  .visita[hidden], .visita [hidden] { display: none !important; }
+  .visita .fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .boton { min-height: 44px; padding: 0 16px; border: 1px solid rgba(232, 195, 106, 0.75); border-radius: 0; background: rgba(232, 195, 106, 0.1); color: var(--fg); font: 600 15px var(--titulo); letter-spacing: 0.04em; cursor: pointer; }
+  .boton.sec { border-color: rgba(63, 182, 255, 0.7); background: rgba(3, 12, 22, 0.7); }
+  .boton:active { background: rgba(232, 195, 106, 0.22); }
+  .boton:focus-visible { outline: 2px solid #ffb547; outline-offset: 2px; }
+  .boton[aria-pressed="true"] { border-color: var(--vivo); }
+  .paso-n { font: 500 12px var(--mono, monospace); color: var(--fg2); letter-spacing: 0.08em; }
+  .frase { font-size: 17px; line-height: 1.5; min-height: 3em; }
+  .barra-paso { height: 2px; background: rgba(63, 182, 255, 0.18); }
+  .barra-paso i { display: block; height: 100%; width: 0; background: var(--oro); }
+
   @media (min-width: 900px) {
     .sala { padding-top: 22px; }
     .rotulo { font-size: 15px; }
@@ -118,6 +133,26 @@
     <button type="button" class="flecha" id="sig" aria-label="La siguiente">›</button>
   </div>
 
+  <section class="caja visita" id="visita" aria-label="La visita guiada" hidden>
+    <div class="h">Visita guiada</div>
+    <div class="fila" id="vi-inicio">
+      <button type="button" class="boton" id="vi-empezar">Hazme la visita</button>
+      <button type="button" class="boton sec" id="vi-voz" aria-pressed="true">Con voz</button>
+      <span class="paso-n" id="vi-dura"></span>
+    </div>
+    <div id="vi-en" hidden>
+      <div class="paso-n" id="vi-n"></div>
+      <p class="frase" id="vi-frase" aria-live="polite"></p>
+      <div class="barra-paso"><i id="vi-barra"></i></div>
+      <div class="fila" style="margin-top:10px">
+        <button type="button" class="boton sec" id="vi-ant" aria-label="Paso anterior">‹ Anterior</button>
+        <button type="button" class="boton sec" id="vi-pausa">Pausa</button>
+        <button type="button" class="boton sec" id="vi-sig" aria-label="Paso siguiente">Siguiente ›</button>
+        <button type="button" class="boton sec" id="vi-salir">Salir</button>
+      </div>
+    </div>
+  </section>
+
   <div class="info">
     <section class="caja lectura" aria-label="Lectura de la máquina" aria-live="polite">
       <div class="h">Lectura · demostración</div>
@@ -133,7 +168,7 @@
     </section>
   </div>
 
-  <p class="pie">MAAT · las cuatro máquinas en demostración, sin datos reales</p>
+  <p class="pie">MAAT · las cuatro máquinas en demostración, sin datos reales · las visitas, sin sus dibujos animados</p>
 </main>
 
 <script>
@@ -214,6 +249,8 @@
   // The machine in front: its photo while it loads, then the live page in room mode, in demonstration.
   function cargar(id) {
     const m = MAQUINAS.find((x) => x.id === id);
+    salirVisita(); // otra máquina: la visita de la anterior se acaba
+    mostrarVisita();
     $("rotulo").querySelector("span").textContent = `${m.n} / ${String(N).padStart(2, "0")} · ${m.nombre}`;
     document.title = "MAAT · Sala de máquinas · " + m.nombre;
     centro.classList.remove("lista");
@@ -331,6 +368,100 @@
       pieza({ nombre, hace, cita: limpio(m.pieza.cita, 600) });
     }
   });
+
+  // ---- La visita guiada (8 dic): los mismos pasos que en la interfaz (maquinas/visitas.json, de src/lib/visita.ts).
+  // Cada paso: la máquina lo hace (maat-visita, con su pieza en oro), la frase sale escrita y, con voz, la dice el
+  // móvil; dura lo que su dibujo o su frase, lo más largo, y si la voz tarda más, espera a que acabe.
+  let VISITAS = {};
+  const vi = { activa: false, m: null, i: 0, pausa: false, t: 0, luego: 0, fin: 0, t0: 0, dura: 0, raf: 0, voz: true };
+  try { vi.voz = localStorage.getItem("sala-voz") !== "no"; } catch (e) {}
+  const hayVoz = "speechSynthesis" in window;
+  if (!hayVoz) { vi.voz = false; $("vi-voz").hidden = true; }
+  $("vi-voz").setAttribute("aria-pressed", String(vi.voz));
+  $("vi-voz").textContent = vi.voz ? "Con voz" : "Sin voz";
+  const aMaquina = (msg) => { try { marco.contentWindow.postMessage(msg, location.origin); } catch (e) {} };
+  const callar = () => { if (hayVoz) try { speechSynthesis.cancel(); } catch (e) {} };
+  const minutos = (ms) => { const s = Math.round(ms / 1000); return s < 60 ? s + " s" : Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0") + " s"; };
+  function mostrarVisita() {
+    const pasos = VISITAS[actual];
+    $("visita").hidden = !(pasos && pasos.length);
+    if (pasos && pasos.length) $("vi-dura").textContent = pasos.length + " pasos · unos " + minutos(pasos.reduce((t, p) => t + p.ms, 0));
+  }
+  function barra() {
+    cancelAnimationFrame(vi.raf);
+    const b = $("vi-barra");
+    const mover = () => {
+      if (!vi.activa || vi.pausa) return;
+      b.style.width = Math.min(100, ((performance.now() - vi.t0) / vi.dura) * 100) + "%";
+      vi.raf = requestAnimationFrame(mover);
+    };
+    if (reducido) { b.style.width = "100%"; return; }
+    mover();
+  }
+  function hacerPaso(i) {
+    const pasos = VISITAS[vi.m];
+    clearTimeout(vi.t); clearTimeout(vi.luego); callar();
+    if (i >= pasos.length) return salirVisita();
+    vi.i = Math.max(0, i); vi.pausa = false; vi.fin = 0;
+    const p = pasos[vi.i];
+    aMaquina({ tipo: "maat-visita", accion: "paso", clave: p.clave, ...(p.foco ? { foco: p.foco } : {}) });
+    if (p.luego) vi.luego = setTimeout(() => aMaquina({ tipo: "maat-visita", accion: "paso", clave: p.luego.clave, ...(p.foco ? { foco: p.foco } : {}) }), p.luego.ms);
+    $("vi-n").textContent = "Paso " + (vi.i + 1) + " de " + pasos.length;
+    $("vi-frase").textContent = p.texto;
+    $("vi-pausa").textContent = "Pausa";
+    vi.t0 = performance.now(); vi.dura = p.ms; barra();
+    // Sigue cuando acaban su tiempo y su voz, las dos cosas.
+    let tiempo = false, voz = !(vi.voz && hayVoz && p.dicho);
+    const listo = () => { if (tiempo && voz && vi.activa && !vi.pausa) hacerPaso(vi.i + 1); };
+    vi.t = setTimeout(() => { tiempo = true; listo(); }, p.ms);
+    if (voz) return; // sin voz: solo el tiempo
+    try {
+      const u = new SpeechSynthesisUtterance(p.dicho);
+      u.lang = "es-ES";
+      const es = speechSynthesis.getVoices().find((v) => /^es[-_]ES/i.test(v.lang));
+      if (es) u.voice = es;
+      const yaEsta = () => { voz = true; listo(); };
+      u.onend = yaEsta; u.onerror = yaEsta;
+      speechSynthesis.speak(u);
+    } catch (e) { voz = true; listo(); }
+  }
+  function empezarVisita() {
+    if (!VISITAS[actual]) return;
+    vi.activa = true; vi.m = actual;
+    $("vi-inicio").hidden = true; $("vi-en").hidden = false;
+    hacerPaso(0);
+  }
+  function salirVisita() {
+    const estaba = vi.activa;
+    vi.activa = false; vi.pausa = false;
+    clearTimeout(vi.t); clearTimeout(vi.luego); cancelAnimationFrame(vi.raf); callar();
+    $("vi-inicio").hidden = false; $("vi-en").hidden = true; $("vi-barra").style.width = "0";
+    if (estaba) { aMaquina({ tipo: "maat-visita", accion: "salir" }); setTimeout(saludar, 300); }
+  }
+  function pausaVisita() {
+    if (!vi.activa) return;
+    if (!vi.pausa) {
+      vi.pausa = true; clearTimeout(vi.t); clearTimeout(vi.luego); cancelAnimationFrame(vi.raf); callar();
+      aMaquina({ tipo: "maat-visita", accion: "pausa" });
+      $("vi-pausa").textContent = "Sigue";
+    } else {
+      aMaquina({ tipo: "maat-visita", accion: "sigue" });
+      hacerPaso(vi.i); // el paso, otra vez desde su principio
+    }
+  }
+  $("vi-empezar").addEventListener("click", empezarVisita);
+  $("vi-salir").addEventListener("click", salirVisita);
+  $("vi-pausa").addEventListener("click", pausaVisita);
+  $("vi-sig").addEventListener("click", () => vi.activa && hacerPaso(vi.i + 1));
+  $("vi-ant").addEventListener("click", () => vi.activa && hacerPaso(vi.i - 1));
+  $("vi-voz").addEventListener("click", () => {
+    vi.voz = !vi.voz;
+    try { localStorage.setItem("sala-voz", vi.voz ? "si" : "no"); } catch (e) {}
+    $("vi-voz").setAttribute("aria-pressed", String(vi.voz));
+    $("vi-voz").textContent = vi.voz ? "Con voz" : "Sin voz";
+  });
+  fetch("maquinas/visitas.json").then((r) => (r.ok ? r.json() : {})).then((v) => { if (v && typeof v === "object") VISITAS = v; mostrarVisita(); }).catch(() => {});
+  if (hayVoz) try { speechSynthesis.getVoices(); speechSynthesis.addEventListener?.("voiceschanged", () => {}); } catch (e) {}
 
   // Start on the machine the address names (#reloj), else the first.
   const inicio = MAQUINAS.findIndex((m) => "#" + m.id === location.hash);
